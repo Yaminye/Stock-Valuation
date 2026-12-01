@@ -216,6 +216,11 @@ def stock(ticker: str, refresh: bool = False):
     return data
 
 
+@app.get("/health")
+def health():
+    return {"status": "ok"}
+
+
 @app.get("/")
 def index():
     return FileResponse(STATIC_DIR / "index.html")

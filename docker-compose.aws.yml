@@ -1,0 +1,34 @@
+# Production. Run it on the server with ./scripts/deploy-aws.sh
+#
+# No published port: Settlement-AI's nginx serves this at stocks.<DOMAIN> and
+# reaches it over the shared `apps` network. See docs/multi-app.md in that repo.
+
+name: stock-valuation
+
+services:
+  # nginx uses this service name as the hostname. If you rename it, change
+  # nginx.aws.conf.template in Settlement-AI too.
+  stock_valuation:
+    build: .
+    image: stock-valuation:prod   # separate from the dev image
+    container_name: stock_valuation_prod
+    networks:
+      - apps
+    # Keeps a problem here from using up memory the other apps need.
+    mem_limit: 400m
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  apps:
+    external: true
