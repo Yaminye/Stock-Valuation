@@ -1,0 +1,12 @@
+services:
+  valuation:
+    build: .
+    container_name: stock-valuation
+    ports:
+      - "8090:8000"
+    volumes:
+      - ./app:/srv/app   # live-edit code; uvicorn --reload picks it up
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
+    environment:
+      - WATCHFILES_FORCE_POLLING=true   # macOS bind mounts don't emit inotify events
+    restart: unless-stopped

@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stock Valuation</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --card: #ffffff; --text: #1a1d23; --muted: #6b7280; --border: #e3e6ea;
+    --accent: #3b6fd8; --accent-soft: #e8effc; --good: #16834a; --good-soft: #e3f5ea;
+    --warn: #b7791f; --warn-soft: #fdf3e1; --bad: #c53030; --bad-soft: #fdeaea;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #111317; --card: #1a1d23; --text: #e8eaed; --muted: #9aa1ab; --border: #2c3038;
+      --accent: #7aa2f7; --accent-soft: #1f2a40; --good: #4ade80; --good-soft: #14291c;
+      --warn: #f5b94a; --warn-soft: #2e2512; --bad: #f87171; --bad-soft: #2e1616;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 24px 16px 64px; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  h2 { font-size: 15px; margin: 0 0 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .sub { color: var(--muted); margin: 0 0 20px; }
+  .search { display: flex; gap: 8px; margin-bottom: 20px; }
+  input[type=text], input[type=number] {
+    padding: 9px 11px; border: 1px solid var(--border); border-radius: 8px;
+    background: var(--card); color: var(--text); font: inherit; width: 100%;
+  }
+  input:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+  .search input { max-width: 220px; text-transform: uppercase; font-weight: 600; }
+  button { padding: 9px 16px; border: 0; border-radius: 8px; background: var(--accent);
+           color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+  button:disabled { opacity: .6; cursor: wait; }
+  button.secondary { background: transparent; color: var(--accent); border: 1px solid var(--border); }
+  input.edited { border-color: var(--warn); background: var(--warn-soft); }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 800px) { .grid { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px; }
+  .span2 { grid-column: 1 / -1; }
+  .company { display: flex; flex-wrap: wrap; gap: 24px; align-items: baseline; }
+  .company .name { font-size: 20px; font-weight: 700; }
+  .stat .k { color: var(--muted); font-size: 12px; }
+  .stat .v { font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .field { margin-bottom: 14px; }
+  .field label { display: block; font-weight: 600; margin-bottom: 6px; }
+  .field .hint { color: var(--muted); font-size: 12px; margin-top: 4px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .chip { padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border);
+          background: var(--bg); color: var(--text); font-size: 13px; font-weight: 500; }
+  .chip:hover { border-color: var(--accent); }
+  .chip.na { opacity: .45; cursor: default; }
+  .chip b { font-variant-numeric: tabular-nums; }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 14px; }
+  th, td { padding: 6px 8px; text-align: right; border-bottom: 1px solid var(--border); }
+  th:first-child, td:first-child { text-align: left; }
+  th { color: var(--muted); font-weight: 500; font-size: 12px; }
+  .results { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+  .result { background: var(--bg); border-radius: 10px; padding: 12px; }
+  .result .k { color: var(--muted); font-size: 12px; }
+  .result .v { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .result .f { color: var(--muted); font-size: 12px; font-family: ui-monospace, monospace; }
+  .verdict { margin-top: 14px; padding: 14px 16px; border-radius: 10px; font-weight: 600; }
+  .verdict.good { background: var(--good-soft); color: var(--good); }
+  .verdict.warn { background: var(--warn-soft); color: var(--warn); }
+  .verdict.bad  { background: var(--bad-soft);  color: var(--bad); }
+  .err { color: var(--bad); margin: -8px 0 16px; }
+  .bar { height: 8px; background: var(--accent); border-radius: 4px; min-width: 2px; }
+  .hidden { display: none; }
+  .note { color: var(--muted); font-size: 12px; margin-top: 10px; }
+  a { color: var(--accent); font-weight: 600; }
+  /* spreadsheet-style tables */
+  .proj th, .proj td { text-align: center; border: 1px solid var(--border); padding: 8px 10px; }
+  .proj .idx th { border: 0; color: var(--muted); }
+  .proj .base { background: var(--warn-soft); }
+  .proj .fut { background: var(--accent-soft); font-weight: 600; }
+  .proj .lbl { background: var(--good-soft); color: var(--good); font-weight: 600; text-align: center; }
+  .sumwrap { display: grid; grid-template-columns: minmax(260px, 380px) 1fr; gap: 20px; align-items: start; }
+  @media (max-width: 800px) { .sumwrap { grid-template-columns: 1fr; } }
+  .summary td { border: 1px solid var(--border); padding: 8px 12px; }
+  .summary td:first-child { font-weight: 600; }
+  .summary tr.gap td { border: 0; padding: 4px; }
+  .summary .in td:first-child { background: var(--warn-soft); }
+  .summary .calc td:first-child { background: var(--accent-soft); }
+  .summary .fair td:first-child { background: var(--good-soft); }
+  .summary .pos { color: var(--good); font-weight: 700; }
+  .summary .neg { color: var(--bad); font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Stock Valuation: P/E method</h1>
+  <p class="sub">EPS × growth, then a target P/E, then discount to today, then check the margin of safety. Data from Yahoo Finance.</p>
+
+  <form class="search" id="searchForm">
+    <input type="text" id="ticker" placeholder="Ticker, e.g. ADBE" autocomplete="off" required>
+    <button id="loadBtn">Load</button>
+    <button type="button" id="resetBtn" class="secondary" title="Discard your edits and use the fetched values">Reset to defaults</button>
+  </form>
+  <div class="err" id="err"></div>
+
+  <div id="main" class="hidden">
+    <div class="grid">
+      <div class="card span2 company" id="company"></div>
+
+      <!-- Step 1 -->
+      <div class="card">
+        <h2>Step 1 · Future EPS</h2>
+        <div class="field">
+          <label for="eps">EPS (TTM, GAAP by default)</label>
+          <input type="number" id="eps" step="0.01">
+          <div class="chips" id="epsChips"></div>
+        </div>
+        <div class="field">
+          <label for="growth">Earnings growth per year (%)</label>
+          <input type="number" id="growth" step="0.1">
+          <div class="chips" id="growthChips"></div>
+          <div class="hint">Pick a source or type your own. Being conservative is the point.</div>
+          <div class="hint" id="growthLinks"></div>
+        </div>
+        <div class="field">
+          <label for="years">Years (N)</label>
+          <input type="number" id="years" min="1" max="20" value="5">
+        </div>
+      </div>
+
+      <!-- Step 2 -->
+      <div class="card">
+        <h2>Step 2 · Future P/E (your choice)</h2>
+        <div class="field">
+          <label for="pe">P/E in N years</label>
+          <input type="number" id="pe" step="0.5">
+          <div class="chips" id="peChips"></div>
+        </div>
+        <table id="histPe"></table>
+        <div class="note">Historical P/E = closing price at fiscal year end divided by that year's diluted EPS.</div>
+      </div>
+
+      <!-- Step 3 + 4 -->
+      <div class="card">
+        <h2>Step 3 · Discount rate</h2>
+        <div class="field">
+          <label for="rate">Required annual return, i (%)</label>
+          <input type="number" id="rate" step="0.5" value="12">
+          <div class="hint">The return you want from this stock. Higher means a stricter valuation.</div>
+        </div>
+        <h2 style="margin-top:18px">Step 4 · Margin of safety</h2>
+        <div class="field">
+          <label for="mosTarget">Required margin (%)</label>
+          <input type="number" id="mosTarget" step="1" value="30">
+          <div class="hint">Typically 20–50%.</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Analyst EPS estimates</h2>
+        <table id="estimates"></table>
+      </div>
+
+      <!-- Results: mirrors the spreadsheet layout -->
+      <div class="card span2">
+        <h2>EPS projection</h2>
+        <div style="overflow-x:auto"><table class="proj" id="timeline"></table></div>
+      </div>
+
+      <div class="card span2">
+        <h2>Valuation</h2>
+        <div class="sumwrap">
+          <table class="summary" id="summary"></table>
+          <div>
+            <div class="results" id="results"></div>
+            <div class="verdict" id="verdict"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+let data = null;
+let loadedTicker = null;
+const edited = new Set();  // fields the user changed; Load won't overwrite these
+
+function markEdited(id) { edited.add(id); $(id).classList.add('edited'); }
+function setDefault(id, val) {
+  if (edited.has(id)) return;
+  $(id).value = val ?? '';
+}
+function clearEdits() {
+  edited.forEach(id => $(id).classList.remove('edited'));
+  edited.clear();
+}
+
+const fmt = (v, d = 2) => v == null || isNaN(v) ? '—' : Number(v).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+const money = v => v == null || isNaN(v) ? '—' : (data?.currency === 'USD' ? '$' : '') + fmt(v);
+const big = v => {
+  if (v == null) return '—';
+  for (const [s, n] of [['T', 1e12], ['B', 1e9], ['M', 1e6]]) if (Math.abs(v) >= n) return (v / n).toFixed(2) + s;
+  return fmt(v, 0);
+};
+
+function chips(el, items, target) {
+  el.innerHTML = '';
+  for (const [label, val] of items) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'chip' + (val == null ? ' na' : '');
+    b.innerHTML = `${label}: <b>${val == null ? 'n/a' : fmt(val)}</b>`;
+    if (val != null) b.onclick = () => { $(target).value = (+val).toFixed(2); markEdited(target); compute(); };
+    el.appendChild(b);
+  }
+}
+
+async function load(ticker) {
+  ticker = ticker.toUpperCase();
+  const same = ticker === loadedTicker;
+  $('err').textContent = '';
+  $('loadBtn').disabled = true; $('loadBtn').textContent = 'Loading…';
+  try {
+    // Same ticker again = refresh market data (bypass server cache), keep the user's edits
+    const r = await fetch(`/api/stock/${encodeURIComponent(ticker)}${same ? '?refresh=true' : ''}`);
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.detail || r.statusText);
+    if (!same) clearEdits();  // new stock -> start from its own defaults
+    data = j;
+    loadedTicker = ticker;
+    render();
+    try { localStorage.setItem('lastTicker', ticker); } catch {}
+  } catch (e) {
+    $('err').textContent = 'Error: ' + e.message;
+  } finally {
+    $('loadBtn').disabled = false; $('loadBtn').textContent = 'Load';
+  }
+}
+
+function render() {
+  const d = data, g = d.growth;
+  $('main').classList.remove('hidden');
+  $('company').innerHTML = `
+    <div><div class="name">${d.name} (${d.ticker})</div><div class="stat"><span class="k">${[d.sector, d.industry].filter(Boolean).join(' · ')}</span></div></div>
+    <div class="stat"><div class="k">Price</div><div class="v">${money(d.price)}</div></div>
+    <div class="stat"><div class="k">Market cap</div><div class="v">${big(d.market_cap)}</div></div>
+    <div class="stat"><div class="k">EPS GAAP (TTM)</div><div class="v">${fmt(d.eps_ttm)}</div></div>
+    <div class="stat"><div class="k">EPS Non-GAAP (TTM)</div><div class="v">${fmt(d.eps_nongaap_ttm)}</div></div>
+    <div class="stat"><div class="k">P/E GAAP (TTM)</div><div class="v">${fmt(d.pe_ttm)}</div></div>
+    <div class="stat"><div class="k">P/E Non-GAAP (TTM)</div><div class="v">${fmt(d.pe_nongaap_ttm)}</div></div>
+    <div class="stat"><div class="k">P/E (Fwd)</div><div class="v">${fmt(d.pe_forward)}</div></div>`;
+
+  // Direct links to the 5Y growth figures for this ticker
+  const sym = encodeURIComponent(d.ticker);
+  $('growthLinks').innerHTML =
+    `5Y growth: <a href="https://seekingalpha.com/symbol/${sym}/growth" target="_blank" rel="noopener">Seeking Alpha Growth ↗</a>` +
+    ` (EPS FWD Long Term Growth, 3-5Y CAGR) · ` +
+    `<a href="https://finance.yahoo.com/quote/${sym}/analysis/" target="_blank" rel="noopener">Yahoo Analysis ↗</a>`;
+
+  // Step 1 defaults
+  setDefault('eps', d.eps_ttm);
+  chips($('epsChips'), [['GAAP TTM', d.eps_ttm], ['Non-GAAP TTM', d.eps_nongaap_ttm], ['Forward', d.eps_forward]], 'eps');
+  const growthDefault = g.next_5y ?? g.next_year ?? g.eps_cagr_hist;
+  setDefault('growth', growthDefault != null ? growthDefault.toFixed(2) : '');
+  chips($('growthChips'), [
+    ['Analysts, next 5Y/yr', g.next_5y],
+    ['Analysts, next year', g.next_year],
+    ['Analysts, current year', g.current_year],
+    ['Past 5Y/yr', g.past_5y],
+    ['Hist. EPS CAGR', g.eps_cagr_hist],
+  ], 'growth');
+
+  // Step 2: P/E is the user's choice; start from the historical average
+  const s = d.pe_stats;
+  const peDefault = s.avg ?? d.pe_ttm;
+  setDefault('pe', peDefault != null ? (+peDefault).toFixed(1) : '');
+  chips($('peChips'), [['GAAP TTM', d.pe_ttm], ['Non-GAAP TTM', d.pe_nongaap_ttm], ['Forward', d.pe_forward], ['Hist. min', s.min], ['Hist. avg', s.avg], ['Hist. max', s.max]], 'pe');
+
+  const maxPe = Math.max(...d.historical_pe.map(r => r.pe || 0), 1);
+  $('histPe').innerHTML = d.historical_pe.length
+    ? `<tr><th>FY end</th><th>Price</th><th>EPS</th><th>P/E</th><th style="width:30%"></th></tr>` +
+      d.historical_pe.map(r => `<tr><td>${r.date}</td><td>${fmt(r.price)}</td><td>${fmt(r.eps)}</td><td>${fmt(r.pe, 1)}</td>
+        <td><div class="bar" style="width:${(r.pe || 0) / maxPe * 100}%"></div></td></tr>`).join('')
+    : '<tr><td>No historical EPS data available</td></tr>';
+
+  $('estimates').innerHTML = d.earnings_estimates.length
+    ? `<tr><th>Period</th><th>Avg EPS</th><th>Low</th><th>High</th><th>Growth</th><th>#</th></tr>` +
+      d.earnings_estimates.map(r => `<tr><td>${r.period}</td><td>${fmt(r.avg)}</td><td>${fmt(r.low)}</td><td>${fmt(r.high)}</td>
+        <td>${r.growth == null ? '—' : fmt(r.growth, 1) + '%'}</td><td>${fmt(r.analysts, 0)}</td></tr>`).join('')
+    : '<tr><td>No analyst estimates available</td></tr>';
+
+  compute();
+}
+
+function compute() {
+  if (!data) return;
+  const eps = +$('eps').value, g = +$('growth').value, n = Math.round(+$('years').value);
+  const pe = +$('pe').value, i = +$('rate').value, target = +$('mosTarget').value;
+  const price = data.price;
+
+  const epsN = eps * Math.pow(1 + g / 100, n);
+  const pN = epsN * pe;
+  const p0 = pN / Math.pow(1 + i / 100, n);
+  const mos = (p0 - price) / p0 * 100;
+  const buyBelow = p0 * (1 - target / 100);
+  const ok = [eps, g, n, pe, i].every(v => isFinite(v)) && n > 0 && pe > 0;
+
+  // Return potential: target (fair value today) vs market price, plus the N-year view
+  const upside = (p0 / price - 1) * 100;
+  const ret5 = (pN / price - 1) * 100;
+  const cagr = pN > 0 && price > 0 ? (Math.pow(pN / price, 1 / n) - 1) * 100 : NaN;
+  const signed = v => isFinite(v) ? `<span class="${v >= 0 ? 'pos' : 'neg'}">${v >= 0 ? '+' : ''}${fmt(v)}%</span>` : '—';
+
+  // Summary table, same order as the spreadsheet
+  const row = (cls, k, v) => `<tr class="${cls}"><td>${k}</td><td>${ok ? v : '—'}</td></tr>`;
+  const gap = '<tr class="gap"><td></td><td></td></tr>';
+  $('summary').innerHTML =
+    row('in', 'Avg EPS growth (%)', fmt(g)) +
+    row('in', `P/E (year ${n})`, fmt(pe, 1)) + gap +
+    row('calc', `Share price (year ${n})`, fmt(pN)) +
+    row('in', 'Discount rate (%)', fmt(i)) +
+    row('fair', 'Fair price (today)', fmt(p0)) + gap +
+    row('in', 'Market price', fmt(price)) +
+    row('', 'Margin of safety', `<span class="${mos >= 0 ? 'pos' : 'neg'}">${fmt(mos)}%</span>`) + gap +
+    row('', 'Return potential (fair / price)', signed(upside)) +
+    row('', `Return in ${n}y (price ${n}y / price)`, signed(ret5)) +
+    row('', `Per year over ${n}y (CAGR)`, signed(cagr));
+
+  $('results').innerHTML = [
+    [`EPS in ${n}y`, money(epsN), `${fmt(eps)} × (1+${fmt(g, 1)}%)^${n}`],
+    [`Price in ${n}y`, money(pN), `${fmt(epsN)} × ${fmt(pe, 1)}`],
+    ['Fair value today', money(p0), `${fmt(pN)} / (1+${fmt(i, 1)}%)^${n}`],
+    [`Buy below (${fmt(target, 0)}% MoS)`, money(buyBelow), `${fmt(p0)} × (1−${fmt(target, 0)}%)`],
+    ['Return potential', isFinite(upside) ? (upside >= 0 ? '+' : '') + fmt(upside, 1) + '%' : '—', `${fmt(p0)} / ${fmt(price)} − 1`],
+  ].map(([k, v, f]) => `<div class="result"><div class="k">${k}</div><div class="v">${ok ? v : '—'}</div><div class="f">${f}</div></div>`).join('');
+
+  const v = $('verdict');
+  if (!ok || !isFinite(mos) || eps <= 0) {
+    v.className = 'verdict warn';
+    v.textContent = eps <= 0 ? 'EPS is zero or negative. The P/E method needs a profitable company.' : 'Fill in all inputs.';
+  } else if (mos >= target) {
+    v.className = 'verdict good';
+    v.textContent = `Undervalued: price is ${fmt(mos, 1)}% below fair value, which meets your ${fmt(target, 0)}% margin of safety.`;
+  } else if (mos > 0) {
+    v.className = 'verdict warn';
+    v.textContent = `Roughly fair: there is only a ${fmt(mos, 1)}% margin of safety, below your ${fmt(target, 0)}% target. Buy below ${money(buyBelow)}.`;
+  } else {
+    v.className = 'verdict bad';
+    v.textContent = `Overvalued: price is ${fmt(-mos, 1)}% above fair value. There is no margin of safety.`;
+  }
+
+  // Horizontal EPS projection: base year (TTM) then years 1..N, like the spreadsheet
+  const y0 = new Date().getFullYear();
+  const ks = ok ? [...Array(Math.min(n, 30) + 1).keys()] : [];
+  $('timeline').innerHTML =
+    `<tr class="idx"><th></th><th></th>${ks.slice(1).map(k => `<th>${k}</th>`).join('')}</tr>` +
+    `<tr><th></th>${ks.map(k => `<th>${y0 + k}</th>`).join('')}</tr>` +
+    `<tr><td class="lbl">EPS</td>${ks.map(k =>
+      `<td class="${k ? 'fut' : 'base'}">${fmt(eps * Math.pow(1 + g / 100, k))}</td>`).join('')}</tr>`;
+}
+
+$('searchForm').onsubmit = e => { e.preventDefault(); const t = $('ticker').value.trim(); if (t) load(t); };
+['eps', 'growth', 'years', 'pe', 'rate', 'mosTarget'].forEach(id =>
+  $(id).addEventListener('input', () => { markEdited(id); compute(); }));
+$('resetBtn').onclick = () => { clearEdits(); if (data) render(); };
+try { const last = localStorage.getItem('lastTicker'); if (last) { $('ticker').value = last; load(last); } } catch {}
+</script>
+</body>
+</html>
