@@ -24,7 +24,7 @@
   h1 { font-size: 22px; margin: 0 0 4px; }
   h2 { font-size: 15px; margin: 0 0 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
   .sub { color: var(--muted); margin: 0 0 20px; }
-  .search { display: flex; gap: 8px; margin-bottom: 20px; }
+  .search { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
   input[type=text], input[type=number] {
     padding: 9px 11px; border: 1px solid var(--border); border-radius: 8px;
     background: var(--card); color: var(--text); font: inherit; width: 100%;
@@ -38,15 +38,26 @@
   input.edited { border-color: var(--warn); background: var(--warn-soft); }
   .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
   @media (max-width: 800px) { .grid { grid-template-columns: 1fr; } }
-  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px; min-width: 0; }
   .span2 { grid-column: 1 / -1; }
-  .company { display: flex; flex-wrap: wrap; gap: 24px; align-items: baseline; }
+  .company { display: flex; flex-wrap: wrap; gap: 24px; align-items: baseline; margin-bottom: 16px; }
   .company .name { font-size: 20px; font-weight: 700; }
   .stat .k { color: var(--muted); font-size: 12px; }
   .stat .v { font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; border-bottom: 1px solid var(--border); }
+  .tab { background: transparent; color: var(--muted); border-radius: 8px 8px 0 0; padding: 10px 16px;
+         border-bottom: 2px solid transparent; margin-bottom: -1px; }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+  .histsel { margin-left: auto; align-self: center; display: flex; gap: 8px; align-items: center;
+             color: var(--muted); font-size: 13px; padding-bottom: 6px; }
+  .histsel select { padding: 6px 8px; border: 1px solid var(--border); border-radius: 8px;
+                    background: var(--card); color: var(--text); font: inherit; }
+  .src { display: block; font-size: 10px; color: var(--accent); letter-spacing: .03em; }
+  .hist .curcol { background: var(--warn-soft); }
   .field { margin-bottom: 14px; }
   .field label { display: block; font-weight: 600; margin-bottom: 6px; }
   .field .hint { color: var(--muted); font-size: 12px; margin-top: 4px; }
+  .check { display: flex; gap: 8px; align-items: center; font-weight: 600; }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
   .chip { padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border);
           background: var(--bg); color: var(--text); font-size: 13px; font-weight: 500; }
@@ -57,6 +68,7 @@
   th, td { padding: 6px 8px; text-align: right; border-bottom: 1px solid var(--border); }
   th:first-child, td:first-child { text-align: left; }
   th { color: var(--muted); font-weight: 500; font-size: 12px; }
+  .scroll { overflow-x: auto; }
   .results { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
   .result { background: var(--bg); border-radius: 10px; padding: 12px; }
   .result .k { color: var(--muted); font-size: 12px; }
@@ -68,16 +80,20 @@
   .verdict.bad  { background: var(--bad-soft);  color: var(--bad); }
   .err { color: var(--bad); margin: -8px 0 16px; }
   .bar { height: 8px; background: var(--accent); border-radius: 4px; min-width: 2px; }
-  .hidden { display: none; }
+  .hidden { display: none !important; }
   .note { color: var(--muted); font-size: 12px; margin-top: 10px; }
   a { color: var(--accent); font-weight: 600; }
   /* spreadsheet-style tables */
-  .proj th, .proj td { text-align: center; border: 1px solid var(--border); padding: 8px 10px; }
+  .proj th, .proj td { text-align: center; border: 1px solid var(--border); padding: 8px 10px; white-space: nowrap; }
   .proj .idx th { border: 0; color: var(--muted); }
   .proj .base { background: var(--warn-soft); }
   .proj .fut { background: var(--accent-soft); font-weight: 600; }
-  .proj .lbl { background: var(--good-soft); color: var(--good); font-weight: 600; text-align: center; }
-  .sumwrap { display: grid; grid-template-columns: minmax(260px, 380px) 1fr; gap: 20px; align-items: start; }
+  .proj .tv { background: var(--good-soft); font-weight: 600; }
+  .proj .lbl { background: var(--good-soft); color: var(--good); font-weight: 600; text-align: left; }
+  .hist td, .hist th { white-space: nowrap; }
+  .hist tr.derived td { color: var(--muted); }
+  .hist tr.key td { font-weight: 700; }
+  .sumwrap { display: grid; grid-template-columns: minmax(260px, 400px) 1fr; gap: 20px; align-items: start; }
   @media (max-width: 800px) { .sumwrap { grid-template-columns: 1fr; } }
   .summary td { border: 1px solid var(--border); padding: 8px 12px; }
   .summary td:first-child { font-weight: 600; }
@@ -85,14 +101,14 @@
   .summary .in td:first-child { background: var(--warn-soft); }
   .summary .calc td:first-child { background: var(--accent-soft); }
   .summary .fair td:first-child { background: var(--good-soft); }
-  .summary .pos { color: var(--good); font-weight: 700; }
-  .summary .neg { color: var(--bad); font-weight: 700; }
+  .pos { color: var(--good); font-weight: 700; }
+  .neg { color: var(--bad); font-weight: 700; }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>Stock Valuation: P/E method</h1>
-  <p class="sub">EPS × growth, then a target P/E, then discount to today, then check the margin of safety. Data from Yahoo Finance.</p>
+  <h1>Stock Valuation</h1>
+  <p class="sub">P/E method and two DCF models (earnings and revenue forecasts). Data from Yahoo Finance and SEC 10-K filings; every input is editable.</p>
 
   <form class="search" id="searchForm">
     <input type="text" id="ticker" placeholder="Ticker, e.g. ADBE" autocomplete="off" required>
@@ -102,10 +118,24 @@
   <div class="err" id="err"></div>
 
   <div id="main" class="hidden">
-    <div class="grid">
-      <div class="card span2 company" id="company"></div>
+    <div class="card company" id="company"></div>
 
-      <!-- Step 1 -->
+    <div class="tabs" id="tabs">
+      <button type="button" class="tab" data-tab="pe">P/E method</button>
+      <button type="button" class="tab" data-tab="e">DCF · Earnings forecast</button>
+      <button type="button" class="tab" data-tab="r">DCF · Revenue forecast</button>
+      <label class="histsel">History
+        <select id="histYears" title="Years of history used for tables, averages, medians and CAGRs">
+          <option value="5" selected>5 years</option>
+          <option value="10">10 years</option>
+          <option value="15">15 years</option>
+          <option value="99">All</option>
+        </select>
+      </label>
+    </div>
+
+    <!-- ===================== P/E method ===================== -->
+    <div class="panel grid" data-panel="pe">
       <div class="card">
         <h2>Step 1 · Future EPS</h2>
         <div class="field">
@@ -118,7 +148,7 @@
           <input type="number" id="growth" step="0.1">
           <div class="chips" id="growthChips"></div>
           <div class="hint">Pick a source or type your own. Being conservative is the point.</div>
-          <div class="hint" id="growthLinks"></div>
+          <div class="hint growthLinks"></div>
         </div>
         <div class="field">
           <label for="years">Years (N)</label>
@@ -126,7 +156,6 @@
         </div>
       </div>
 
-      <!-- Step 2 -->
       <div class="card">
         <h2>Step 2 · Future P/E (your choice)</h2>
         <div class="field">
@@ -138,12 +167,11 @@
         <div class="note">Historical P/E = closing price at fiscal year end divided by that year's diluted EPS.</div>
       </div>
 
-      <!-- Step 3 + 4 -->
       <div class="card">
         <h2>Step 3 · Discount rate</h2>
         <div class="field">
           <label for="rate">Required annual return, i (%)</label>
-          <input type="number" id="rate" step="0.5" value="12">
+          <input type="number" id="rate" step="0.5" value="15">
           <div class="hint">The return you want from this stock. Higher means a stricter valuation.</div>
         </div>
         <h2 style="margin-top:18px">Step 4 · Margin of safety</h2>
@@ -159,10 +187,9 @@
         <table id="estimates"></table>
       </div>
 
-      <!-- Results: mirrors the spreadsheet layout -->
       <div class="card span2">
         <h2>EPS projection</h2>
-        <div style="overflow-x:auto"><table class="proj" id="timeline"></table></div>
+        <div class="scroll"><table class="proj" id="timeline"></table></div>
       </div>
 
       <div class="card span2">
@@ -176,6 +203,10 @@
         </div>
       </div>
     </div>
+
+    <!-- DCF panels are generated from one template (see dcfPanelHTML) -->
+    <div class="panel grid hidden" data-panel="e" id="panel_e"></div>
+    <div class="panel grid hidden" data-panel="r" id="panel_r"></div>
   </div>
 </div>
 
@@ -183,6 +214,7 @@
 const $ = id => document.getElementById(id);
 let data = null;
 let loadedTicker = null;
+let U = 1e9, UL = 'B';   // display unit for company-level money (billions or millions)
 const edited = new Set();  // fields the user changed; Load won't overwrite these
 
 function markEdited(id) { edited.add(id); $(id).classList.add('edited'); }
@@ -191,30 +223,61 @@ function setDefault(id, val) {
   $(id).value = val ?? '';
 }
 function clearEdits() {
-  edited.forEach(id => $(id).classList.remove('edited'));
+  edited.forEach(id => $(id)?.classList.remove('edited'));
   edited.clear();
 }
 
-const fmt = (v, d = 2) => v == null || isNaN(v) ? '—' : Number(v).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
-const money = v => v == null || isNaN(v) ? '—' : (data?.currency === 'USD' ? '$' : '') + fmt(v);
+const fmt = (v, d = 2) => v == null || !isFinite(v) ? '—' : Number(v).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+const money = v => v == null || !isFinite(v) ? '—' : (data?.currency === 'USD' ? '$' : '') + fmt(v);
 const big = v => {
-  if (v == null) return '—';
+  if (v == null || !isFinite(v)) return '—';
   for (const [s, n] of [['T', 1e12], ['B', 1e9], ['M', 1e6]]) if (Math.abs(v) >= n) return (v / n).toFixed(2) + s;
   return fmt(v, 0);
 };
+const fu = (v, d = 2) => v == null || !isFinite(v) ? '—' : fmt(v / U, d);   // value in display unit
+const signed = v => isFinite(v) ? `<span class="${v >= 0 ? 'pos' : 'neg'}">${v >= 0 ? '+' : ''}${fmt(v)}%</span>` : '—';
+const fixed = (v, d = 2) => v != null && isFinite(v) ? (+v).toFixed(d) : '';
+
+// stats over positive finite values (negative FCF years would break ratios/multiples)
+const pos = arr => arr.filter(v => v != null && isFinite(v) && v > 0);
+const median = arr => { const a = pos(arr).sort((x, y) => x - y); if (!a.length) return null;
+  const m = a.length >> 1; return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2; };
+const mean = arr => { const a = pos(arr); return a.length ? a.reduce((s, x) => s + x, 0) / a.length : null; };
+const minOf = arr => { const a = pos(arr); return a.length ? Math.min(...a) : null; };
+const maxOf = arr => { const a = pos(arr); return a.length ? Math.max(...a) : null; };
+
+const histN = () => +$('histYears').value;   // fiscal years of history in use
+
+// CAGR between the first and last positive point of [{date, v}]
+function cagrPts(pts) {
+  const p = pts.filter(x => x.v > 0 && x.date);
+  if (p.length < 2) return null;
+  const a = p[0], b = p[p.length - 1];
+  const yrs = (new Date(b.date) - new Date(a.date)) / (365.25 * 864e5);
+  return yrs > 0 ? (Math.pow(b.v / a.v, 1 / yrs) - 1) * 100 : null;
+}
 
 function chips(el, items, target) {
   el.innerHTML = '';
   for (const [label, val] of items) {
     const b = document.createElement('button');
     b.type = 'button';
-    b.className = 'chip' + (val == null ? ' na' : '');
-    b.innerHTML = `${label}: <b>${val == null ? 'n/a' : fmt(val)}</b>`;
-    if (val != null) b.onclick = () => { $(target).value = (+val).toFixed(2); markEdited(target); compute(); };
+    b.className = 'chip' + (val == null || !isFinite(val) ? ' na' : '');
+    b.innerHTML = `${label}: <b>${val == null || !isFinite(val) ? 'n/a' : fmt(val)}</b>`;
+    if (val != null && isFinite(val)) b.onclick = () => { $(target).value = (+val).toFixed(2); markEdited(target); computeAll(); };
     el.appendChild(b);
   }
 }
 
+/* ============================ tabs ============================ */
+function showTab(name) {
+  document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+  document.querySelectorAll('.panel').forEach(p => p.classList.toggle('hidden', p.dataset.panel !== name));
+  try { localStorage.setItem('tab', name); } catch {}
+}
+$('tabs').onclick = e => { const t = e.target.closest('.tab'); if (t) showTab(t.dataset.tab); };
+
+/* ============================ load ============================ */
 async function load(ticker) {
   ticker = ticker.toUpperCase();
   const same = ticker === loadedTicker;
@@ -238,7 +301,7 @@ async function load(ticker) {
 }
 
 function render() {
-  const d = data, g = d.growth;
+  const d = data;
   $('main').classList.remove('hidden');
   $('company').innerHTML = `
     <div><div class="name">${d.name} (${d.ticker})</div><div class="stat"><span class="k">${[d.sector, d.industry].filter(Boolean).join(' · ')}</span></div></div>
@@ -250,36 +313,59 @@ function render() {
     <div class="stat"><div class="k">P/E Non-GAAP (TTM)</div><div class="v">${fmt(d.pe_nongaap_ttm)}</div></div>
     <div class="stat"><div class="k">P/E (Fwd)</div><div class="v">${fmt(d.pe_forward)}</div></div>`;
 
-  // Direct links to the 5Y growth figures for this ticker
+  // Unit for company-level money: billions for large companies, millions for small
+  const ttm = d.financials?.ttm, lastYear = d.financials?.years?.slice(-1)[0];
+  const scale = Math.abs(ttm?.revenue ?? lastYear?.revenue ?? d.market_cap ?? 0);
+  [U, UL] = scale >= 2e9 ? [1e9, 'B'] : [1e6, 'M'];
+
+  renderPE();
+  renderDCF('e');
+  renderDCF('r');
+
   const sym = encodeURIComponent(d.ticker);
-  $('growthLinks').innerHTML =
+  document.querySelectorAll('.growthLinks').forEach(el => el.innerHTML =
     `5Y growth: <a href="https://seekingalpha.com/symbol/${sym}/growth" target="_blank" rel="noopener">Seeking Alpha Growth ↗</a>` +
     ` (EPS FWD Long Term Growth, 3-5Y CAGR) · ` +
-    `<a href="https://finance.yahoo.com/quote/${sym}/analysis/" target="_blank" rel="noopener">Yahoo Analysis ↗</a>`;
+    `<a href="https://finance.yahoo.com/quote/${sym}/analysis/" target="_blank" rel="noopener">Yahoo Analysis ↗</a>`);
 
-  // Step 1 defaults
+  computeAll();
+}
+
+function computeAll() {
+  if (!data) return;
+  computePE();
+  computeDCF('e');
+  computeDCF('r');
+}
+
+/* ============================ P/E method ============================ */
+function renderPE() {
+  const d = data, g = d.growth;
+  setDefault('years', 5); setDefault('rate', 15); setDefault('mosTarget', 30);
   setDefault('eps', d.eps_ttm);
   chips($('epsChips'), [['GAAP TTM', d.eps_ttm], ['Non-GAAP TTM', d.eps_nongaap_ttm], ['Forward', d.eps_forward]], 'eps');
-  const growthDefault = g.next_5y ?? g.next_year ?? g.eps_cagr_hist;
-  setDefault('growth', growthDefault != null ? growthDefault.toFixed(2) : '');
+  // History window applies to P/E history and EPS CAGR too
+  const hp = d.historical_pe.slice(-histN());
+  const epsCagr = cagrPts(hp.map(r => ({ date: r.date, v: r.eps })));
+  const growthDefault = g.next_5y ?? g.next_year ?? epsCagr;
+  setDefault('growth', fixed(growthDefault));
   chips($('growthChips'), [
     ['Analysts, next 5Y/yr', g.next_5y],
     ['Analysts, next year', g.next_year],
     ['Analysts, current year', g.current_year],
     ['Past 5Y/yr', g.past_5y],
-    ['Hist. EPS CAGR', g.eps_cagr_hist],
+    [`EPS CAGR, ${hp.length}y history`, epsCagr],
   ], 'growth');
 
-  // Step 2: P/E is the user's choice; start from the historical average
-  const s = d.pe_stats;
-  const peDefault = s.avg ?? d.pe_ttm;
-  setDefault('pe', peDefault != null ? (+peDefault).toFixed(1) : '');
+  const pes = hp.map(r => r.pe);
+  const s = { min: minOf(pes), max: maxOf(pes), avg: mean(pes) };
+  setDefault('pe', fixed(s.avg ?? d.pe_ttm, 1));
   chips($('peChips'), [['GAAP TTM', d.pe_ttm], ['Non-GAAP TTM', d.pe_nongaap_ttm], ['Forward', d.pe_forward], ['Hist. min', s.min], ['Hist. avg', s.avg], ['Hist. max', s.max]], 'pe');
 
-  const maxPe = Math.max(...d.historical_pe.map(r => r.pe || 0), 1);
-  $('histPe').innerHTML = d.historical_pe.length
+  const maxPe = Math.max(...hp.map(r => r.pe || 0), 1);
+  $('histPe').innerHTML = hp.length
     ? `<tr><th>FY end</th><th>Price</th><th>EPS</th><th>P/E</th><th style="width:30%"></th></tr>` +
-      d.historical_pe.map(r => `<tr><td>${r.date}</td><td>${fmt(r.price)}</td><td>${fmt(r.eps)}</td><td>${fmt(r.pe, 1)}</td>
+      hp.map(r => `<tr><td>${r.date}</td><td>${fmt(r.price)}</td><td>${fmt(r.eps)}</td><td>${fmt(r.pe, 1)}</td>
         <td><div class="bar" style="width:${(r.pe || 0) / maxPe * 100}%"></div></td></tr>`).join('')
     : '<tr><td>No historical EPS data available</td></tr>';
 
@@ -288,12 +374,9 @@ function render() {
       d.earnings_estimates.map(r => `<tr><td>${r.period}</td><td>${fmt(r.avg)}</td><td>${fmt(r.low)}</td><td>${fmt(r.high)}</td>
         <td>${r.growth == null ? '—' : fmt(r.growth, 1) + '%'}</td><td>${fmt(r.analysts, 0)}</td></tr>`).join('')
     : '<tr><td>No analyst estimates available</td></tr>';
-
-  compute();
 }
 
-function compute() {
-  if (!data) return;
+function computePE() {
   const eps = +$('eps').value, g = +$('growth').value, n = Math.round(+$('years').value);
   const pe = +$('pe').value, i = +$('rate').value, target = +$('mosTarget').value;
   const price = data.price;
@@ -305,13 +388,10 @@ function compute() {
   const buyBelow = p0 * (1 - target / 100);
   const ok = [eps, g, n, pe, i].every(v => isFinite(v)) && n > 0 && pe > 0;
 
-  // Return potential: target (fair value today) vs market price, plus the N-year view
   const upside = (p0 / price - 1) * 100;
   const ret5 = (pN / price - 1) * 100;
   const cagr = pN > 0 && price > 0 ? (Math.pow(pN / price, 1 / n) - 1) * 100 : NaN;
-  const signed = v => isFinite(v) ? `<span class="${v >= 0 ? 'pos' : 'neg'}">${v >= 0 ? '+' : ''}${fmt(v)}%</span>` : '—';
 
-  // Summary table, same order as the spreadsheet
   const row = (cls, k, v) => `<tr class="${cls}"><td>${k}</td><td>${ok ? v : '—'}</td></tr>`;
   const gap = '<tr class="gap"><td></td><td></td></tr>';
   $('summary').innerHTML =
@@ -334,22 +414,9 @@ function compute() {
     ['Return potential', isFinite(upside) ? (upside >= 0 ? '+' : '') + fmt(upside, 1) + '%' : '—', `${fmt(p0)} / ${fmt(price)} − 1`],
   ].map(([k, v, f]) => `<div class="result"><div class="k">${k}</div><div class="v">${ok ? v : '—'}</div><div class="f">${f}</div></div>`).join('');
 
-  const v = $('verdict');
-  if (!ok || !isFinite(mos) || eps <= 0) {
-    v.className = 'verdict warn';
-    v.textContent = eps <= 0 ? 'EPS is zero or negative. The P/E method needs a profitable company.' : 'Fill in all inputs.';
-  } else if (mos >= target) {
-    v.className = 'verdict good';
-    v.textContent = `Undervalued: price is ${fmt(mos, 1)}% below fair value, which meets your ${fmt(target, 0)}% margin of safety.`;
-  } else if (mos > 0) {
-    v.className = 'verdict warn';
-    v.textContent = `Roughly fair: there is only a ${fmt(mos, 1)}% margin of safety, below your ${fmt(target, 0)}% target. Buy below ${money(buyBelow)}.`;
-  } else {
-    v.className = 'verdict bad';
-    v.textContent = `Overvalued: price is ${fmt(-mos, 1)}% above fair value. There is no margin of safety.`;
-  }
+  setVerdict($('verdict'), ok && eps > 0, eps <= 0 ? 'EPS is zero or negative. The P/E method needs a profitable company.' : 'Fill in all inputs.',
+    mos, target, buyBelow);
 
-  // Horizontal EPS projection: base year (TTM) then years 1..N, like the spreadsheet
   const y0 = new Date().getFullYear();
   const ks = ok ? [...Array(Math.min(n, 30) + 1).keys()] : [];
   $('timeline').innerHTML =
@@ -359,10 +426,411 @@ function compute() {
       `<td class="${k ? 'fut' : 'base'}">${fmt(eps * Math.pow(1 + g / 100, k))}</td>`).join('')}</tr>`;
 }
 
+function setVerdict(el, ok, notOkMsg, mos, target, buyBelow, prefix = '') {
+  if (!ok || !isFinite(mos)) {
+    el.className = 'verdict warn'; el.textContent = notOkMsg;
+  } else if (mos >= target) {
+    el.className = 'verdict good';
+    el.textContent = `${prefix}Undervalued: price is ${fmt(mos, 1)}% below fair value, which meets your ${fmt(target, 0)}% margin of safety.`;
+  } else if (mos > 0) {
+    el.className = 'verdict warn';
+    el.textContent = `${prefix}Roughly fair: only a ${fmt(mos, 1)}% margin of safety, below your ${fmt(target, 0)}% target. Buy below ${money(buyBelow)}.`;
+  } else {
+    el.className = 'verdict bad';
+    el.textContent = `${prefix}Overvalued: price is ${fmt(-mos, 1)}% above fair value. There is no margin of safety.`;
+  }
+}
+
+/* ===================== DCF calculators: revenue (r) and earnings (e) =====================
+   Spreadsheet method, shared by both:
+   • 5 full fiscal years + a "current year" column:
+       current fiscal year still running (or ended, not yet reported) -> analyst consensus revenue
+       annual report already out and no quarter of the new year yet   -> that year's actual numbers
+   • FCF = OCF + CapEx − SBC. Averages over the history years (not medians).
+   • Revenue model:  revenue grows at your rate; FCF = revenue × average FCF margin.
+   • Earnings model: current-year net income = revenue × average net margin (sheet cells G4, B6);
+                     net income grows at your rate; FCF = NI ÷ average(NI ÷ FCF) (cells B11, B12, G10).
+   • Exit multiple = average of market cap ÷ FCF over the history years + the current column.
+   • Discount rate = US 10Y Treasury + 3.5%; perpetual growth 1.5%.
+   • Years 1..N discounted ^k; terminal value ^(N+1), as in the spreadsheet.                   */
+const near = (a, b, tol = 0.1) => a > 0 && b > 0 && Math.abs(a / b - 1) <= tol;
+const avgAll = arr => { const a = arr.filter(v => v != null && isFinite(v)); return a.length ? a.reduce((s, x) => s + x, 0) / a.length : null; };
+const fyNum = label => +String(label).replace(/\D/g, '');
+const RISK_PREMIUM = 3.5, PERP_GROWTH = 1.5;
+
+function withFcf(y) {
+  // FCF only when all three parts are known; a missing CapEx is not zero CapEx
+  const fcf = y.ocf != null && y.capex != null && y.sbc != null ? y.ocf + y.capex - y.sbc : null;
+  return { ...y, fcf,
+    fcfMargin: fcf != null && y.revenue ? fcf / y.revenue * 100 : null,
+    netMargin: y.net_income != null && y.revenue ? y.net_income / y.revenue * 100 : null,
+    niFcf: fcf && y.net_income != null ? y.net_income / fcf : null,
+    pfcf: fcf > 0 && y.market_cap ? y.market_cap / fcf : null };
+}
+
+// Which fiscal year is "current", the next-year consensus, and the history years before it
+function dcfModel() {
+  const f = data.financials || {};
+  const years = (f.years || []).filter(y => y.revenue != null);
+  const ests = data.revenue_estimates || [];
+  const last = years[years.length - 1];
+  if (!last) return null;
+  const q = data.latest_quarter_end ? new Date(data.latest_quarter_end) : null;
+  const yearDone = !!q && (q - new Date(last.date)) / 864e5 <= 20;  // no quarter reported after the last annual
+  let cur, next, hist;
+  if (yearDone) {
+    cur = { ...withFcf(last), kind: 'actual' };
+    hist = years.slice(0, -1);
+    next = ests.find(e => near(e.year_ago, last.revenue)) || ests.find(e => e.period === '0y');
+  } else {
+    const e0 = ests.find(e => near(e.year_ago, last.revenue)) || ests.find(e => e.period === '0y');
+    cur = e0 ? { label: `FY${fyNum(last.label) + 1}E`, kind: 'estimate', revenue: e0.avg, est: e0 }
+             : (f.ttm ? { ...withFcf(f.ttm), kind: 'ttm' } : null);
+    hist = years;
+    next = e0 ? (ests.find(e => e !== e0 && near(e.year_ago, e0.avg, 0.02)) || ests.find(e => e.period === '+1y')) : null;
+  }
+  if (next) next = { ...next, label: `FY${(fyNum(cur?.label) || fyNum(last.label)) + 1}E` };
+  hist = hist.slice(-histN()).map(withFcf);
+  return { cur, next, hist, yearDone };
+}
+
+// Build a panel once (and again when the display unit changes), keeping the user's edits
+function buildPanel(p, htmlFn) {
+  const panel = $(`panel_${p}`);
+  if (panel.dataset.built && panel.dataset.unit === UL) return;
+  const keep = {};
+  edited.forEach(id => { if (id.startsWith(p + '_') && $(id)) keep[id] = $(id).type === 'checkbox' ? $(id).checked : $(id).value; });
+  panel.innerHTML = htmlFn(p);
+  panel.dataset.built = '1'; panel.dataset.unit = UL;
+  for (const [id, v] of Object.entries(keep)) {
+    if (!$(id)) continue;
+    if ($(id).type === 'checkbox') $(id).checked = v; else $(id).value = v;
+    $(id).classList.add('edited');
+  }
+}
+
+function dcfPanelHTML(p) {
+  const id = s => `${p}_${s}`, E = p === 'e';
+  const step1 = E ? `
+      <div class="field">
+        <label for="${id('rev')}" id="${id('revLabel')}">Current year revenue ($${UL})</label>
+        <input type="number" id="${id('rev')}" step="0.01">
+        <div class="chips" id="${id('revChips')}"></div>
+      </div>
+      <div class="field">
+        <label for="${id('nm')}">Net margin (% of revenue)</label>
+        <input type="number" id="${id('nm')}" step="0.01">
+        <div class="chips" id="${id('nmChips')}"></div>
+        <div class="hint" id="${id('baseHint')}"></div>
+      </div>` : `
+      <div class="field">
+        <label for="${id('base')}" id="${id('baseLabel')}">Current year revenue ($${UL})</label>
+        <input type="number" id="${id('base')}" step="0.01">
+        <div class="chips" id="${id('baseChips')}"></div>
+      </div>`;
+  return `
+    <div class="card span2">
+      <h2>History + current year ($${UL})</h2>
+      <div class="scroll"><table class="hist" id="${id('hist')}"></table></div>
+      <div class="note" id="${id('histNote')}"></div>
+    </div>
+
+    <div class="card">
+      <h2>Step 1 · ${E ? 'Net income' : 'Revenue'} forecast</h2>
+      ${step1}
+      <div class="field">
+        <label for="${id('growth')}">${E ? 'Net income' : 'Revenue'} growth, years 1–N (% per year)</label>
+        <input type="number" id="${id('growth')}" step="0.1">
+        <div class="chips" id="${id('growthChips')}"></div>
+        <div class="hint" id="${id('growthHint')}"></div>
+        <div class="hint growthLinks"></div>
+      </div>
+      <div class="field">
+        <label for="${id('years')}">Years (N)</label>
+        <input type="number" id="${id('years')}" min="1" max="20" value="5">
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Step 2 · ${E ? 'From net income to FCF' : 'FCF margin'}</h2>
+      <div class="field">
+        <label for="${id('conv')}">${E ? 'Net income ÷ FCF ratio' : 'FCF margin (% of revenue)'}</label>
+        <input type="number" id="${id('conv')}" step="0.01">
+        <div class="chips" id="${id('convChips')}"></div>
+        <div class="hint">Default: average of the history years. Future FCF = ${E ? 'net income ÷ this ratio' : 'revenue × this margin'}.</div>
+      </div>
+      <h2 style="margin-top:18px">Step 3 · Discount rate</h2>
+      <div class="field">
+        <label for="${id('rate')}">Discount rate, r (%)</label>
+        <input type="number" id="${id('rate')}" step="0.05">
+        <div class="chips" id="${id('rateChips')}"></div>
+        <div class="hint" id="${id('rateHint')}"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Step 4 · Terminal value (after year N)</h2>
+      <div class="field">
+        <label for="${id('mult')}">Exit multiple (market cap ÷ FCF)</label>
+        <input type="number" id="${id('mult')}" step="0.5">
+        <div class="chips" id="${id('multChips')}"></div>
+        <div class="hint">Default: average of market cap ÷ FCF over the history years and the current-year column. Terminal value = FCF(N) × multiple.</div>
+      </div>
+      <div class="field">
+        <label for="${id('g')}">Perpetual growth, g (%)</label>
+        <input type="number" id="${id('g')}" step="0.25">
+        <div class="hint">Gordon: FCF(N) × (1+g) ÷ (r − g). Must be below r.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Step 5 · Compare to the market</h2>
+      <div class="field">
+        <label for="${id('mcap')}">Market cap ($${UL})</label>
+        <input type="number" id="${id('mcap')}" step="0.01">
+      </div>
+      <div class="field">
+        <label class="check"><input type="checkbox" id="${id('netcash')}"> Add net cash (cash − debt)</label>
+        <div class="hint" id="${id('netcashHint')}"></div>
+      </div>
+      <div class="field">
+        <label for="${id('mos')}">Required margin of safety (%)</label>
+        <input type="number" id="${id('mos')}" step="1" value="30">
+      </div>
+    </div>
+
+    <div class="card span2">
+      <h2>Projection ($${UL})</h2>
+      <div class="scroll"><table class="proj" id="${id('proj')}"></table></div>
+      <div class="note">Years 1–N are discounted 1–N years. The terminal value is discounted N+1 years, as in the spreadsheet (more conservative than N). The current-year column is the starting point and is not counted in the value.</div>
+    </div>
+
+    <div class="card span2">
+      <h2>Valuation</h2>
+      <div class="sumwrap">
+        <table class="summary" id="${id('summary')}"></table>
+        <div>
+          <div class="results" id="${id('results')}"></div>
+          <div class="verdict" id="${id('verdict')}"></div>
+          <div class="note" id="${id('warn')}"></div>
+        </div>
+      </div>
+    </div>`;
+}
+
+function renderDCF(p) {
+  const id = s => `${p}_${s}`, E = p === 'e';
+  buildPanel(p, dcfPanelHTML);
+  const m = dcfModel(), tnx = data.treasury_10y;
+  setDefault(id('years'), 5); setDefault(id('g'), PERP_GROWTH); setDefault(id('mos'), 30);
+  setDefault(id('rate'), tnx != null ? fixed(tnx + RISK_PREMIUM) : 10);
+  chips($(id('rateChips')), [[`US 10Y + ${RISK_PREMIUM}%`, tnx != null ? tnx + RISK_PREMIUM : null]], id('rate'));
+  $(id('rateHint')).textContent = tnx != null
+    ? `US 10-year Treasury yield ${fmt(tnx, 2)}% (live) + ${RISK_PREMIUM}% premium.` : 'Treasury yield unavailable; enter your rate.';
+  setDefault(id('mcap'), fixed(data.market_cap / U));
+  const nc = (data.cash ?? 0) - (data.debt ?? 0);
+  $(id('netcashHint')).textContent = data.cash == null && data.debt == null ? 'Cash/debt not available.'
+    : `Cash ${fu(data.cash)}${UL} − debt ${fu(data.debt)}${UL} = ${fu(nc)}${UL}. Off by default, as in the spreadsheet.`;
+  if (!m || !m.cur) { $(id('hist')).innerHTML = '<tr><td>No revenue history available for this ticker</td></tr>'; return; }
+  const { cur, next, hist } = m;
+  const last = hist[hist.length - 1];
+  const col = k => hist.map(h => h[k]);
+  const avgFm = avgAll(col('fcfMargin')), avgNm = avgAll(col('netMargin')), avgRatio = avgAll(col('niFcf'));
+  const histCagr = k => cagrPts(hist.map(h => ({ date: h.date, v: h[k] })));
+
+  // Current-year revenue (both models start from it)
+  const ce = cur.est, revId = E ? 'rev' : 'base';
+  const kindText = cur.kind === 'estimate' ? 'analyst consensus' : cur.kind === 'actual' ? 'actual (year ended, report out)' : 'last 12 months';
+  $(id(E ? 'revLabel' : 'baseLabel')).textContent = `${cur.label} revenue, ${kindText} ($${UL})`;
+  setDefault(id(revId), fixed(cur.revenue / U));
+  chips($(id(E ? 'revChips' : 'baseChips')),
+    (ce ? [['Consensus', ce.avg], ['Low', ce.low], ['High', ce.high]] : [['Actual', cur.revenue]])
+      .concat([['TTM', data.financials?.ttm?.revenue]]).map(([l, v]) => [l, v != null ? v / U : null]), id(revId));
+
+  const revImpl = est => est && cur.revenue ? (est / cur.revenue - 1) * 100 : null;  // growth implied by a next-year estimate
+  if (E) {
+    setDefault(id('nm'), fixed(cur.kind === 'actual' ? cur.netMargin : avgNm));
+    chips($(id('nmChips')), [[`Average ${hist.length}y`, avgNm], ['Median', median(col('netMargin'))], [`Last year (${last?.label})`, last?.netMargin]]
+      .concat(cur.kind === 'actual' ? [[`${cur.label} actual`, cur.netMargin]] : []), id('nm'));
+    // Analysts' EPS growth for the year after the current column (Yahoo "0y" once the year has rolled)
+    const epsG = next?.period === '0y' ? data.growth.current_year : data.growth.next_year;
+    setDefault(id('growth'), fixed(epsG));
+    chips($(id('growthChips')), [[`Analysts EPS growth ${next?.label ?? 'next year'}`, epsG],
+      [`Net income CAGR, ${hist.length}y`, histCagr('net_income')], [`Revenue consensus ${next?.label ?? 'next year'}`, revImpl(next?.avg)],
+      ['Conservative', 10]], id('growth'));
+    $(id('growthHint')).textContent = `Analysts' EPS growth is from Yahoo Finance (Earnings Estimate). It is per share and usually non-GAAP, so buybacks can make it higher than growth in total net income. For a 3–5 year view use Seeking Alpha's EPS FWD Long Term Growth (link below).`;
+    setDefault(id('conv'), fixed(avgRatio));
+    chips($(id('convChips')), [[`Average ${hist.length}y`, avgRatio], ['Median', median(col('niFcf'))], [`Last year (${last?.label})`, last?.niFcf]], id('conv'));
+  } else {
+    const g1 = revImpl(next?.avg);
+    setDefault(id('growth'), fixed(g1));
+    chips($(id('growthChips')), [
+      [`Consensus ${next?.label ?? 'next year'}`, g1], ['Consensus low', revImpl(next?.low)], ['Consensus high', revImpl(next?.high)],
+      [`Revenue CAGR, ${hist.length}y`, histCagr('revenue')], ['Conservative', 10]], id('growth'));
+    $(id('growthHint')).textContent = next
+      ? `Yahoo Finance consensus for ${next.label}: average ${fu(next.avg)}${UL}, low ${fu(next.low)}${UL}, high ${fu(next.high)}${UL} (${fmt(next.analysts, 0)} analysts), vs ${cur.label} ${fu(cur.revenue)}${UL}. Button = ${next.label} ÷ ${cur.label} − 1.`
+      : 'No next-year consensus available; enter your rate.';
+    setDefault(id('conv'), fixed(avgFm));
+    chips($(id('convChips')), [[`Average ${hist.length}y`, avgFm], ['Median', median(col('fcfMargin'))], [`Last year (${last?.label})`, last?.fcfMargin]], id('conv'));
+  }
+
+  // Exit multiple: average over the history years + the current column (its FCF from actuals, or via the averages)
+  const curFcf = cur.kind === 'actual' && cur.fcf != null ? cur.fcf
+    : E ? cur.revenue * (avgNm ?? NaN) / 100 / (avgRatio ?? NaN) : cur.revenue * (avgFm ?? NaN) / 100;
+  const pfs = col('pfcf').concat([curFcf > 0 ? data.market_cap / curFcf : null]);
+  setDefault(id('mult'), fixed(mean(pfs), 1));
+  chips($(id('multChips')), [[`Average (${pos(pfs).length} cols)`, mean(pfs)], ['Median', median(pfs)], ['Conservative', 15]], id('mult'));
+
+  $(id('histNote')).textContent = [
+    `History: the ${hist.length} fiscal years before the current column (FCF = OCF + CapEx − SBC; "—" when a part is missing).`,
+    cur.kind === 'estimate'
+      ? `${cur.label}: fiscal year not finished or not yet reported, so revenue is the analyst consensus (${fmt(ce.analysts, 0)} analysts)` +
+        (E ? ', net income = revenue × net margin and FCF = net income ÷ ratio.' : ' and FCF = revenue × FCF margin.')
+      : cur.kind === 'actual' ? `${cur.label}: fiscal year ended and reported, no quarter of the new year yet, so it uses actual numbers.`
+      : 'No consensus available, so the current column uses the last 12 months.',
+    `Market cap in the current column is today's.`,
+    data.statement_currency && data.statement_currency !== data.currency ? `Statements converted from ${data.statement_currency} to ${data.currency}.` : '',
+  ].join(' ');
+}
+
+function computeDCF(p) {
+  const id = s => `${p}_${s}`, v = s => +$(id(s)).value, E = p === 'e';
+  const m = dcfModel();
+  if (!m || !m.cur) return;
+  const { cur, hist } = m;
+  const rev0 = v(E ? 'rev' : 'base') * U, nm = E ? v('nm') : NaN;
+  const base = E ? rev0 * nm / 100 : rev0;          // the line that grows: net income or revenue
+  const g = v('growth'), n = Math.round(v('years')), conv = v('conv');
+  const r = v('rate'), mult = v('mult'), gp = v('g'), mcap = v('mcap') * U, tgt = v('mos');
+  const netCash = $(id('netcash')).checked ? (data.cash ?? 0) - (data.debt ?? 0) : 0;
+  const toFcf = x => E ? x / conv : x * conv / 100;
+  const ok = [rev0, base, g, n, conv, r, mult, gp, mcap, tgt].every(isFinite) && n > 0 && n <= 30
+    && rev0 > 0 && base > 0 && mcap > 0 && (!E || conv > 0);
+  if (E) $(id('baseHint')).textContent = ok ? `${cur.label} net income = ${fu(rev0)} × ${fmt(nm)}% = ${fu(base)}${UL}.` : '';
+
+  // History table + current column
+  const curFcf = cur.kind === 'actual' && cur.fcf != null ? cur.fcf : toFcf(base);
+  const curCol = { ...cur, revenue: rev0, fcf: curFcf, fcfMargin: curFcf / rev0 * 100,
+                   net_income: E ? base : cur.net_income, netMargin: E ? nm : cur.netMargin,
+                   niFcf: E && cur.kind !== 'actual' ? conv : cur.niFcf,
+                   market_cap: data.market_cap, pfcf: curFcf > 0 ? data.market_cap / curFcf : null };
+  const cols = [...hist, curCol];
+  const pctF = x => x == null || !isFinite(x) ? '—' : fmt(x, 1) + '%';
+  const last = cols.length - 1;
+  const line = (label, k, f, cls = '') => `<tr class="${cls}"><td>${label}</td>${cols.map((c, i) =>
+    `<td${i === last ? ' class="curcol"' : ''}>${c.kind === 'estimate' && ['ocf', 'capex', 'sbc'].includes(k) ? '' : f(c[k])}</td>`).join('')}</tr>`;
+  $(id('hist')).innerHTML =
+    `<tr><th></th>${cols.map((c, i) => `<th${i === last ? ' class="curcol"' : ''}>${c.label}${
+      i === last ? `<span class="src">${c.kind === 'estimate' ? 'consensus' : c.kind === 'actual' ? 'current · actual' : 'TTM'}</span>`
+      : c.source?.includes('SEC') ? '<span class="src">SEC</span>' : ''}</th>`).join('')}</tr>` +
+    line('Revenue', 'revenue', fu, E ? '' : 'key') +
+    (E ? line('Net income', 'net_income', fu, 'key') + line('Net margin', 'netMargin', pctF, 'derived key') : '') +
+    line('Operating cash flow', 'ocf', fu) +
+    line('CapEx', 'capex', fu) +
+    line('Stock-based comp', 'sbc', fu) +
+    line('Free cash flow (FCF)', 'fcf', fu, 'key') +
+    (E ? line('Net income ÷ FCF', 'niFcf', x => fmt(x), 'derived key') : line('FCF margin', 'fcfMargin', pctF, 'derived key')) +
+    line('Market cap', 'market_cap', x => fu(x, 1)) +
+    line('Market cap ÷ FCF', 'pfcf', x => fmt(x, 1), 'derived');
+
+  // Forecast
+  const proj = [];
+  let sumPV = 0;
+  if (ok) for (let k = 1; k <= n; k++) {
+    const x = base * Math.pow(1 + g / 100, k), fcf = toFcf(x), pv = fcf / Math.pow(1 + r / 100, k);
+    sumPV += pv; proj.push({ k, x, fcf, pv });
+  }
+  const fcfN = proj.length ? proj[proj.length - 1].fcf : NaN;
+  const discTV = Math.pow(1 + r / 100, n + 1);
+  const tvM = fcfN * mult, pvM = tvM / discTV;
+  const tvG = r > gp ? fcfN * (1 + gp / 100) / ((r - gp) / 100) : NaN, pvG = tvG / discTV;
+  const eqM = sumPV + pvM + netCash, eqG = sumPV + pvG + netCash;
+  const mosM = (eqM - mcap) / eqM * 100, mosG = (eqG - mcap) / eqG * 100;
+  const shares = data.market_cap && data.price ? data.market_cap / data.price : NaN;
+  const psM = eqM / shares, psG = eqG / shares;
+
+  const fy0 = fyNum(cur.label) || (fyNum(hist[hist.length - 1]?.label) + 1);   // TTM fallback has no FY number
+  const tvCols = (a, b) => `<td class="tv">${a}</td><td class="tv">${b}</td>`;
+  $(id('proj')).innerHTML = ok ?
+    `<tr class="idx"><th></th><th></th>${proj.map(q => `<th>${q.k}</th>`).join('')}<th colspan="2">Terminal value</th></tr>` +
+    `<tr><th></th><th>${cur.label}</th>${proj.map(q => `<th>FY${fy0 + q.k}E</th>`).join('')}<th>Multiple</th><th>Gordon</th></tr>` +
+    `<tr><td class="lbl">${E ? 'Net income' : 'Revenue'}</td><td class="base">${fu(base)}</td>${proj.map(q => `<td class="fut">${fu(q.x)}</td>`).join('')}<td></td><td></td></tr>` +
+    `<tr><td class="lbl">Growth</td><td></td>${proj.map(() => `<td>${fmt(g, 1)}%</td>`).join('')}<td></td><td></td></tr>` +
+    `<tr><td class="lbl">Free cash flow</td><td class="base">${fu(curFcf)}</td>${proj.map(q => `<td class="fut">${fu(q.fcf)}</td>`).join('')}${tvCols(fu(tvM), fu(tvG))}</tr>` +
+    `<tr><td class="lbl">Discount factor</td><td></td>${proj.map(q => `<td>${fmt(Math.pow(1 + r / 100, q.k), 3)}</td>`).join('')}${tvCols(fmt(discTV, 3), fmt(discTV, 3))}</tr>` +
+    `<tr><td class="lbl">Present value</td><td></td>${proj.map(q => `<td>${fu(q.pv)}</td>`).join('')}${tvCols(fu(pvM), fu(pvG))}</tr>`
+    : `<tr><td>Fill in all inputs (revenue, ${E ? 'net margin, ratio' : 'margin'} and market cap must be positive).</td></tr>`;
+
+  const row2 = (cls, k, a, b) => `<tr class="${cls}"><td>${k}</td><td>${ok ? a : '—'}</td><td>${ok ? b : '—'}</td></tr>`;
+  const gap = '<tr class="gap"><td></td><td></td><td></td></tr>';
+  const mosCell = x => isFinite(x) ? `<span class="${x >= 0 ? 'pos' : 'neg'}">${fmt(x)}%</span>` : '—';
+  $(id('summary')).innerHTML =
+    `<tr><th></th><th>Multiple</th><th>Gordon</th></tr>` +
+    (E ? row2('in', 'Net margin (%)', fmt(nm), fmt(nm)) + row2('in', 'Net income ÷ FCF ratio', fmt(conv), fmt(conv))
+       : row2('in', 'FCF margin (%)', fmt(conv), fmt(conv))) +
+    row2('in', `${E ? 'Net income' : 'Revenue'} growth (%)`, fmt(g), fmt(g)) +
+    row2('in', 'Discount rate r (%)', fmt(r), fmt(r)) +
+    row2('in', 'Exit multiple / perpetual g', fmt(mult, 1), fmt(gp) + '%') + gap +
+    row2('calc', `PV of FCF, years 1–${n} ($${UL})`, fu(sumPV), fu(sumPV)) +
+    row2('calc', `PV of terminal value ($${UL})`, fu(pvM), fu(pvG)) +
+    (netCash ? row2('calc', `Net cash ($${UL})`, fu(netCash), fu(netCash)) : '') +
+    row2('fair', `Fair value today ($${UL})`, fu(eqM), fu(eqG)) + gap +
+    row2('in', `Market cap ($${UL})`, fu(mcap), fu(mcap)) +
+    row2('', 'Margin of safety', mosCell(mosM), mosCell(mosG)) +
+    row2('', 'Return potential (fair / market)', signed((eqM / mcap - 1) * 100), signed((eqG / mcap - 1) * 100)) + gap +
+    row2('fair', 'Fair price per share', money(psM), money(psG)) +
+    row2('in', 'Market price', money(data.price), money(data.price));
+
+  const valid = [[eqM, 'Multiple'], [eqG, 'Gordon']].filter(([e]) => isFinite(e) && e > 0);
+  const [eqC, which] = valid.length ? valid.reduce((a, b) => (b[0] < a[0] ? b : a)) : [NaN, ''];
+  const mosC = (eqC - mcap) / eqC * 100;
+  const buyBelowPs = eqC / shares * (1 - tgt / 100);
+  $(id('results')).innerHTML = [
+    ['Fair price (multiple)', money(psM), `${fu(eqM)}${UL} ÷ ${fmt(shares / 1e9, 3)}B sh`],
+    ['Fair price (Gordon)', money(psG), `${fu(eqG)}${UL} ÷ ${fmt(shares / 1e9, 3)}B sh`],
+    [`Buy below (${fmt(tgt, 0)}% MoS)`, money(buyBelowPs), `conservative: ${which || '—'}`],
+    ['Terminal share of value', isFinite(pvM / eqM) ? `${fmt(pvM / eqM * 100, 0)}% / ${fmt(pvG / eqG * 100, 0)}%` : '—', 'multiple / Gordon'],
+  ].map(([k, val, f]) => `<div class="result"><div class="k">${k}</div><div class="v">${ok ? val : '—'}</div><div class="f">${f}</div></div>`).join('');
+  setVerdict($(id('verdict')), ok && valid.length, 'Fill in all inputs.', mosC, tgt, buyBelowPs, which ? `${which} (the more conservative): ` : '');
+
+  // Warnings: averages pulled by one unusual year, missing data, risky inputs
+  const warns = [];
+  const skew = (k, what, unit = '') => {
+    const a = avgAll(hist.map(h => h[k])), md = median(hist.map(h => h[k]));
+    if (a != null && md && Math.abs(a / md - 1) > 0.3)
+      warns.push(`One unusual year skews the average ${what} (${fmt(a, E && k === 'niFcf' ? 2 : 1)}${unit} vs a ${fmt(md, E && k === 'niFcf' ? 2 : 1)}${unit} median).`);
+  };
+  if (E) { skew('netMargin', 'net margin', '%'); skew('niFcf', 'net income ÷ FCF ratio'); }
+  else skew('fcfMargin', 'FCF margin', '%');
+  if (E && hist.some(h => h.niFcf != null && h.niFcf < 0)) warns.push('A year with negative FCF gives a negative ratio and distorts the average.');
+  const pfs = hist.map(h => h.pfcf).concat([curCol.pfcf]), medP = median(pfs), avgP = mean(pfs);
+  if (avgP && medP && avgP / medP > 1.5)
+    warns.push(`One extreme year inflates the average exit multiple (${fmt(avgP, 1)} vs a ${fmt(medP, 1)} median).`);
+  if (hist.some(h => h.fcf == null)) warns.push('Some history years lack FCF data and are left out of the averages.');
+  if (ok && !(r > gp)) warns.push('Gordon is undefined: perpetual growth must be below the discount rate.');
+  if (ok && g > 25) warns.push(`${fmt(g, 1)}% growth for ${n} years in a row is very aggressive.`);
+  if (ok && pvM / eqM > 0.75) warns.push('Over 75% of the value comes from the terminal value.');
+  $(id('warn')).textContent = warns.join(' ');
+}
+
+/* ============================ wiring ============================ */
 $('searchForm').onsubmit = e => { e.preventDefault(); const t = $('ticker').value.trim(); if (t) load(t); };
-['eps', 'growth', 'years', 'pe', 'rate', 'mosTarget'].forEach(id =>
-  $(id).addEventListener('input', () => { markEdited(id); compute(); }));
-$('resetBtn').onclick = () => { clearEdits(); if (data) render(); };
+$('main').addEventListener('input', e => {
+  const t = e.target;
+  if (t.tagName === 'INPUT' && t.id) { markEdited(t.id); computeAll(); }
+});
+$('resetBtn').onclick = () => {
+  clearEdits();
+  document.querySelectorAll('#main input[type=checkbox]').forEach(c => c.checked = false);
+  if (data) render();
+};
+$('histYears').onchange = () => {
+  // Remembered for this browser session only: every visit starts from the 5-year default
+  try { sessionStorage.setItem('histYears', $('histYears').value); } catch {}
+  if (data) render();   // recompute history-based defaults; fields you edited keep your values
+};
+try { const h = sessionStorage.getItem('histYears'); if (h) $('histYears').value = h; } catch {}
+try { showTab(localStorage.getItem('tab') || 'pe'); } catch { showTab('pe'); }
 try { const last = localStorage.getItem('lastTicker'); if (last) { $('ticker').value = last; load(last); } } catch {}
 </script>
 </body>

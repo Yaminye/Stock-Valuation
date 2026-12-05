@@ -12,6 +12,9 @@ services:
     build: .
     image: stock-valuation:prod   # separate from the dev image
     container_name: stock_valuation_prod
+    env_file:
+      - path: .env        # SEC_CONTACT_EMAIL; optional, without it only Yahoo data is used
+        required: false
     networks:
       - apps
     # Keeps a problem here from using up memory the other apps need.
